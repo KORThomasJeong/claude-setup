@@ -5,6 +5,8 @@
 //   node setup.mjs export  [--push] [--dry-run]            현재 PC 상태를 manifest.json / skills/ 에 반영
 //                          [--overwrite 이름... | --overwrite-all]  레포에 이미 있는 스킬을 이 PC 버전으로 교체
 //   node setup.mjs status                                   manifest와 현재 PC 차이만 보기
+//   node setup.mjs herdr   [--reset-layout] [--dry-run]     herdr 에이전트 그리드(herdr/)만 설치·업데이트
+//   node setup.mjs herdr export                             이 PC의 그리드 mod 수정본을 레포 herdr/ 로 가져오기
 //
 // 원칙: 추가만 한다. manifest에서 빠진 항목을 PC에서 지우거나, PC에 없는 항목을 manifest에서 지우지 않는다.
 
@@ -22,6 +24,9 @@ const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
 const USER_SKILLS = path.join(CLAUDE_DIR, 'skills');
 const AGENTS_LOCK = path.join(HOME, '.agents', '.skill-lock.json');
 const IS_WIN = process.platform === 'win32';
+const REPO_HERDR = path.join(REPO, 'herdr');
+const HERDR_HOME = process.env.HERDR_APP_HOME || path.join(HOME, '.config', 'herdr-app');
+const GRID_MODS = ['grid-bar', 'grid-cell', 'grid-picker', 'grid-agents', 'grid-spaces'];
 
 // 네이티브 설치본(~/.local/bin/claude)이 PATH에 없는 셸(ssh 비로그인 등)에서도 찾도록
 {
@@ -117,13 +122,79 @@ function sameTree(a, b) {
   if (fa.join('\n') !== fb.join('\n')) return false;
   return fa.every((f) => fs.readFileSync(path.join(a, f)).equals(fs.readFileSync(path.join(b, f))));
 }
-function copyTree(src, dst) {
+function copyTree(src, dst, skip = () => false) {
   fs.rmSync(dst, { recursive: true, force: true });
   fs.mkdirSync(dst, { recursive: true });
   for (const f of listFiles(src)) {
+    if (skip(f)) continue;
     fs.mkdirSync(path.dirname(path.join(dst, f)), { recursive: true });
     fs.copyFileSync(path.join(src, f), path.join(dst, f));
   }
+}
+
+// ---------------------------------------------------------------------------
+// herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)
+// ---------------------------------------------------------------------------
+// herdr가 mod 폴더에 써 두는 타입 파일(*.d.ts)은 레포에 넣지도, 비교하지도 않는다.
+const herdrSkip = (f) => f.endsWith('.d.ts');
+function sameMod(a, b) {
+  if (!fs.existsSync(a) || !fs.existsSync(b)) return false;
+  const fa = listFiles(a).filter((f) => !herdrSkip(f)), fb = listFiles(b).filter((f) => !herdrSkip(f));
+  if (fa.join('\n') !== fb.join('\n')) return false;
+  return fa.every((f) => fs.readFileSync(path.join(a, f)).equals(fs.readFileSync(path.join(b, f))));
+}
+function herdrInstall() {
+  const out = { ok: [], skip: [] };
+  if (!fs.existsSync(HERDR_HOME)) {
+    log(`  herdr 앱 폴더(${HERDR_HOME})가 없어 건너뜁니다. herdr를 한 번 실행한 뒤 다시 하세요.`);
+    out.skip.push('herdr 그리드');
+    return out;
+  }
+  const backupRoot = path.join(HERDR_HOME, 'grid-backup', new Date().toISOString().replace(/[:.]/g, '-'));
+  const backup = (p, name) => {
+    if (DRY) return;
+    fs.mkdirSync(backupRoot, { recursive: true });
+    fs.cpSync(p, path.join(backupRoot, name), { recursive: true });
+  };
+  for (const name of GRID_MODS) {
+    const src = path.join(REPO_HERDR, 'mods', name);
+    const dst = path.join(HERDR_HOME, 'mods', name);
+    if (!fs.existsSync(src)) { warn(`레포에 herdr/mods/${name} 이 없습니다.`); continue; }
+    if (sameMod(src, dst)) { log(`  - mods/${name}: 변경 없음`); continue; }
+    if (fs.existsSync(dst)) { backup(dst, name); log(`  - mods/${name}: 기존 것을 백업하고 교체`); }
+    else log(`  - mods/${name}: 복사`);
+    if (!DRY) copyTree(src, dst, herdrSkip);
+    out.ok.push(name);
+  }
+  // 레이아웃은 칸 구성(터미널 주소)이 PC마다 달라서 이미 있으면 건드리지 않는다.
+  const lsrc = path.join(REPO_HERDR, 'layouts', 'grid.json');
+  const ldst = path.join(HERDR_HOME, 'layouts', 'grid.json');
+  if (fs.existsSync(ldst) && !flag('--reset-layout')) {
+    log('  - layouts/grid.json: 이미 있어 그대로 둠 (칸 구성 유지, 초기화는 --reset-layout)');
+  } else {
+    if (fs.existsSync(ldst)) { backup(ldst, 'grid.json'); log('  - layouts/grid.json: 기존 것을 백업하고 빈 그리드로 초기화'); }
+    else log('  - layouts/grid.json: 복사 (빈 그리드)');
+    if (!DRY) { fs.mkdirSync(path.dirname(ldst), { recursive: true }); fs.copyFileSync(lsrc, ldst); }
+    out.ok.push('layouts/grid.json');
+  }
+  if (fs.existsSync(backupRoot)) log(`  백업 위치: ${backupRoot}`);
+  log('  herdr 창에서 ctrl-shift-l 로 "에이전트 그리드"로 바꾸세요 (또는: herdr-app do layout.switch --name grid)');
+  return out;
+}
+function herdrExport() {
+  const changed = [];
+  for (const name of GRID_MODS) {
+    const src = path.join(HERDR_HOME, 'mods', name);
+    const dst = path.join(REPO_HERDR, 'mods', name);
+    if (!fs.existsSync(src)) { warn(`이 PC에 mods/${name} 이 없습니다.`); continue; }
+    if (sameMod(src, dst)) continue;
+    changed.push(name);
+    if (!DRY) copyTree(src, dst, herdrSkip);
+  }
+  if (!changed.length) { log('레포의 herdr/mods 와 이 PC의 그리드 mod가 같습니다.'); return; }
+  log(`가져온 mod: ${changed.join(', ')}`);
+  log('layouts/grid.json 은 이 PC의 터미널 주소가 들어 있어 가져오지 않습니다.');
+  log(`확인 후 올리려면:  git -C "${REPO}" diff -- herdr  →  커밋·푸시`);
 }
 
 // 스킬 패키지(GitHub 레포)에 실제로 있는 스킬 이름 목록. 얕은 clone 후 SKILL.md의 name: 을 읽는다.
@@ -166,7 +237,7 @@ function install() {
   }
   const summary = { ok: [], fail: [], skip: [] };
 
-  log('\n[1/4] 마켓플레이스');
+  log('\n[1/5] 마켓플레이스');
   const known = localMarketplaces();
   for (const mk of m.marketplaces) {
     const src = mk.repo || mk.url;
@@ -180,7 +251,7 @@ function install() {
     }
   }
 
-  log('\n[2/4] 플러그인');
+  log('\n[2/5] 플러그인');
   const installed = new Set(localPlugins());
   for (const p of m.plugins) {
     if (p.optional && !withOptional) {
@@ -194,7 +265,7 @@ function install() {
     (r.status === 0 ? summary.ok : summary.fail).push(p.id);
   }
 
-  log('\n[3/4] 스킬 패키지 (npx skills)');
+  log('\n[3/5] 스킬 패키지 (npx skills)');
   if (!has('npx')) {
     warn('npx가 없어 스킬 패키지를 건너뜁니다. Node.js를 설치한 뒤 다시 실행하세요.');
     summary.skip.push('스킬 패키지 전체');
@@ -211,7 +282,7 @@ function install() {
     }
   }
 
-  log('\n[4/4] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
+  log('\n[4/5] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
   if (fs.existsSync(REPO_SKILLS)) {
     const backupRoot = path.join(CLAUDE_DIR, 'skills-backup', new Date().toISOString().replace(/[:.]/g, '-'));
     for (const name of fs.readdirSync(REPO_SKILLS)) {
@@ -228,6 +299,10 @@ function install() {
       summary.ok.push(name);
     }
   }
+
+  log('\n[5/5] herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)');
+  const hr = herdrInstall();
+  summary.ok.push(...hr.ok); summary.skip.push(...hr.skip);
 
   log('\n=== 완료 ===');
   if (summary.fail.length) log('실패:', summary.fail.join(', '));
@@ -371,7 +446,11 @@ function status() {
 if (cmd === 'install' || cmd === 'update') install();
 else if (cmd === 'export') exportState();
 else if (cmd === 'status') status();
+else if (cmd === 'herdr') {
+  if (argv[1] === 'export') herdrExport();
+  else { log('herdr 에이전트 그리드 설치·업데이트'); herdrInstall(); }
+}
 else {
-  log('사용법: node setup.mjs <install|update|export|status> [--with-optional] [--push] [--dry-run]');
+  log('사용법: node setup.mjs <install|update|export|status|herdr [export]> [--with-optional] [--push] [--dry-run]');
   process.exit(cmd ? 1 : 0);
 }

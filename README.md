@@ -35,6 +35,23 @@ sh ~/.claude-setup/install.sh                 # Windows: & $HOME\.claude-setup\i
 |---|---|---|
 | 선택 항목(telegram 등)까지 설치 | `-WithOptional` | `--with-optional` |
 | 바꾸지 않고 할 일만 보기 | `-DryRun` | `--dry-run` |
+| herdr 에이전트 그리드만 설치 | `-HerdrOnly` | `--herdr-only` |
+| 그리드 칸 구성을 빈 그리드로 초기화 | `-ResetLayout` | `--reset-layout` |
+
+## herdr 에이전트 그리드
+
+[herdr](https://herdr.dev) 앱에서 여러 서버의 에이전트를 한 화면에 바둑판처럼 모아 보는 레이아웃입니다. 전체 설치를 하면 함께 깔리고, 그리드만 따로 설치할 수도 있습니다(Claude Code 없어도 됨).
+
+```powershell
+# Windows (PowerShell)
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/KORThomasJeong/claude-setup/main/install.ps1))) -HerdrOnly
+```
+```sh
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/KORThomasJeong/claude-setup/main/install.sh | sh -s -- --herdr-only
+```
+
+설치 후 herdr 창에서 `ctrl-shift-l`로 바꿉니다. 사용법과 고치는 법은 [herdr/README.md](herdr/README.md)에 있습니다.
 
 ## 업데이트
 
@@ -53,6 +70,7 @@ sh ~/.claude-setup/install.sh          # Linux / macOS
 2. 마켓플레이스 갱신 → 설치된 플러그인은 `update`, 새로 들어온 플러그인은 `install`
 3. `npx skills add`로 스킬 패키지를 최신으로 다시 받기
 4. `skills/`를 `~/.claude/skills`에 복사. 내용이 다르면 기존 것을 `~/.claude/skills-backup/<시각>/`에 백업하고 교체
+5. herdr가 있으면 `herdr/`의 그리드 mod를 `~/.config/herdr-app`에 복사. 바뀐 mod는 `grid-backup/<시각>/`에 백업하고 교체하며, 이미 있는 `layouts/grid.json`(칸 구성)은 건드리지 않음
 
 manifest에서 빠진 항목을 PC에서 지우지는 않습니다.
 
@@ -147,6 +165,9 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 **`skills/`에 든 것**
 - 직접 만든 스킬: research-sources(국내외 논문·건설 자료 API 수집), lookbook(design-lookbook 프리셋 적용), g-c-design-system
 - 원본에서 사라졌거나 이름이 바뀐 스킬의 사본: mattpocock 옛 스킬(caveman, diagnose, to-prd 등), styleseed(ss-*, styleseed-design-review), reverse-engineer-anything
+
+**`herdr/`에 든 것**
+- herdr 에이전트 그리드: 레이아웃 `grid.json`(빈 템플릿)과 mod 5개(`grid-bar`, `grid-cell`, `grid-picker`, `grid-agents`, `grid-spaces`)
 
 **일부러 뺀 것**
 - `mattpocock-skills` 플러그인: `npx skills`로 받는 mattpocock 스킬과 겹침

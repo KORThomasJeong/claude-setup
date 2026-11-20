@@ -4,6 +4,8 @@
 #   업데이트:    sh ~/.claude-setup/install.sh        (레포를 pull 한 뒤 다시 설치·업데이트)
 #   옵션:        --with-optional (telegram 등 선택 항목 포함), --dry-run
 #                한 줄 설치에 옵션을 줄 때:  curl -fsSL ... | sh -s -- --dry-run
+#                --herdr-only (herdr 에이전트 그리드만 설치), --reset-layout (그리드 칸 구성 초기화)
+#   그리드만:    curl -fsSL https://raw.githubusercontent.com/KORThomasJeong/claude-setup/main/install.sh | sh -s -- --herdr-only
 #   환경변수:    CLAUDE_SETUP_REPO (레포 주소), CLAUDE_SETUP_DIR (받을 위치, 기본 ~/.claude-setup)
 set -e
 REPO_URL="${CLAUDE_SETUP_REPO:-https://github.com/KORThomasJeong/claude-setup.git}"
@@ -28,4 +30,12 @@ else
 	git clone -q "$REPO_URL" "$DIR"
 fi
 
+CMD=install
+for a in "$@"; do [ "$a" = --herdr-only ] && CMD=herdr; done
+if [ "$CMD" = herdr ]; then
+	ARGS=""
+	for a in "$@"; do [ "$a" = --herdr-only ] || ARGS="$ARGS $a"; done
+	# shellcheck disable=SC2086
+	exec node "$DIR/setup.mjs" herdr $ARGS
+fi
 exec node "$DIR/setup.mjs" install "$@"

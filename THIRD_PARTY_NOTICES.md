@@ -9,6 +9,8 @@
 | ss-a11y, ss-audit, ss-component, ss-copy, ss-feedback, ss-flow, ss-lint, ss-motion, ss-page, ss-pattern, ss-review, ss-score, ss-setup, ss-tokens, ss-update, styleseed-design-review | https://github.com/bitjaru/styleseed | Copyright (c) 2026 StyleSeed Contributors |
 | reverse-engineer-anything | https://github.com/morluto/rea (npm `rea-agents`) | Copyright (c) 2026 morluto |
 
+`herdr/mods/grid-agents`, `herdr/mods/grid-spaces`는 [herdr](https://herdr.dev) 0.1.16의 기본 mod `agents`, `spaces`를 복제해 수정한 것입니다(Apache License 2.0). 바꾼 내용은 각 `main.js` 맨 위에 적혀 있고, 라이선스 전문은 [herdr/LICENSE-herdr](herdr/LICENSE-herdr)에 있습니다.
+
 `manifest.json`이 설치하는 플러그인과 스킬 패키지는 이 레포에 포함되지 않으며, 설치할 때 각 원본에서 받아옵니다.
 
 ## MIT License
