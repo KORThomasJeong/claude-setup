@@ -155,6 +155,8 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 | security-audit | [KORThomasJeong/claude-security-audit](https://github.com/KORThomasJeong/claude-security-audit) |
 | ph | [KORThomasJeong/planning-helper-kit](https://github.com/KORThomasJeong/planning-helper-kit) |
 | research-prompter | [KORThomasJeong/claude-research-prompter](https://github.com/KORThomasJeong/claude-research-prompter) |
+| impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
+| ui-ux-pro-max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) |
 | telegram (선택) | anthropics/claude-plugins-official (봇 토큰을 PC마다 따로 설정) |
 
 **스킬 패키지** (`npx skills`로 설치)

@@ -23,6 +23,14 @@
     {
       "name": "claude-research-prompter",
       "repo": "KORThomasJeong/claude-research-prompter"
+    },
+    {
+      "name": "impeccable",
+      "repo": "pbakaus/impeccable"
+    },
+    {
+      "name": "ui-ux-pro-max-skill",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
     }
   ],
   "plugins": [
@@ -46,6 +54,12 @@
     },
     {
       "id": "research-prompter@claude-research-prompter"
+    },
+    {
+      "id": "impeccable@impeccable"
+    },
+    {
+      "id": "ui-ux-pro-max@ui-ux-pro-max-skill"
     },
     {
       "id": "telegram@claude-plugins-official",
