@@ -318,12 +318,13 @@ function collectDiff() {
   const m = readJson(MANIFEST);
   const ignoreSkills = new Set(m.ignoreSkills || []);
   const ignorePlugins = new Set(m.ignorePlugins || []);
+  const ignoreMarketplaces = new Set(m.ignoreMarketplaces || []);
   const changes = [];
 
   // 마켓플레이스
   const haveMk = new Set(m.marketplaces.map((x) => x.name));
   for (const mk of Object.values(localMarketplaces())) {
-    if (!haveMk.has(mk.name)) { m.marketplaces.push(mk); changes.push(`+ 마켓플레이스 ${mk.name} (${mk.repo || mk.url})`); }
+    if (!haveMk.has(mk.name) && !ignoreMarketplaces.has(mk.name)) { m.marketplaces.push(mk); changes.push(`+ 마켓플레이스 ${mk.name} (${mk.repo || mk.url})`); }
   }
   const mkNames = new Set(m.marketplaces.map((x) => x.name));
 

@@ -127,6 +127,7 @@ node setup.mjs export --overwrite 스킬이름 --push     # 여러 개 가능, �
   ],
   "skillPackages": [{ "source": "owner/repo", "skills": ["이름", "..."] }],   // "skills": "*" 이면 전부
   "ignorePlugins": ["export 때 무시할 플러그인"],
+  "ignoreMarketplaces": ["export 때 무시할 마켓플레이스"],
   "ignoreSkills": ["export 때 무시할 스킬"]
 }
 ```
@@ -157,6 +158,7 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 | research-prompter | [KORThomasJeong/claude-research-prompter](https://github.com/KORThomasJeong/claude-research-prompter) |
 | impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
 | ui-ux-pro-max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) |
+| kordoc | [chrisryugj/kordoc](https://github.com/chrisryugj/kordoc) (MCP 서버까지 쓰려면 `npx -y kordoc setup` 따로 실행) |
 | telegram (선택) | anthropics/claude-plugins-official (봇 토큰을 PC마다 따로 설정) |
 
 **스킬 패키지** (`npx skills`로 설치)
@@ -174,6 +176,7 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 **일부러 뺀 것**
 - `mattpocock-skills` 플러그인: `npx skills`로 받는 mattpocock 스킬과 겹침
 - `context7`, `loop-runner` 플러그인: 쓰지 않아 제외
+- `c-monitor` 플러그인·마켓플레이스: 상태줄 연결을 끊어 제외
 - 특정 프로젝트 전용 스킬: 그 프로젝트의 `.claude/skills`에 두는 것이 맞음
 - claude.ai 계정 스킬(`~/.claude/skills/synced`): 같은 계정으로 로그인하면 자동으로 들어옴
 - `settings.json`, 토큰, MCP 서버 설정: PC마다 다르거나 비밀값이 있음

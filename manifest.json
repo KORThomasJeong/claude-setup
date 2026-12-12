@@ -31,6 +31,10 @@
     {
       "name": "ui-ux-pro-max-skill",
       "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "name": "kordoc",
+      "repo": "chrisryugj/kordoc"
     }
   ],
   "plugins": [
@@ -60,6 +64,9 @@
     },
     {
       "id": "ui-ux-pro-max@ui-ux-pro-max-skill"
+    },
+    {
+      "id": "kordoc@kordoc"
     },
     {
       "id": "telegram@claude-plugins-official",
@@ -120,7 +127,11 @@
   "ignorePlugins": [
     "mattpocock-skills@claude-plugins-official",
     "context7@claude-plugins-official",
-    "loop-runner@claude-loop-runner"
+    "loop-runner@claude-loop-runner",
+    "c-monitor@c-monitor"
+  ],
+  "ignoreMarketplaces": [
+    "c-monitor"
   ],
   "ignoreSkills": [
     "릴리즈"
