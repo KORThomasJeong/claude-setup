@@ -1,0 +1,15 @@
+{
+  "name": "claude-setup",
+  "description": "claude-setup 레포에 든 자체 플러그인",
+  "owner": {
+    "name": "KORThomasJeong"
+  },
+  "plugins": [
+    {
+      "name": "hq",
+      "source": "./plugins/hq",
+      "description": "본부(hq) 일꾼 풀에 코드 작업 맡기기",
+      "version": "0.1.0"
+    }
+  ]
+}

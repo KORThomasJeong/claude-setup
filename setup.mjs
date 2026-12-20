@@ -5,6 +5,7 @@
 //   node setup.mjs export  [--push] [--dry-run]            현재 PC 상태를 manifest.json / skills/ 에 반영
 //                          [--overwrite 이름... | --overwrite-all]  레포에 이미 있는 스킬을 이 PC 버전으로 교체
 //   node setup.mjs status                                   manifest와 현재 PC 차이만 보기
+//   node setup.mjs check                                    올리기 전 비밀값 검사(manifest·skills/·plugins/·.claude-plugin/)
 //   node setup.mjs herdr   [--reset-layout] [--dry-run]     herdr 에이전트 그리드(herdr/)만 설치·업데이트
 //   node setup.mjs herdr export                             이 PC의 그리드 mod 수정본을 레포 herdr/ 로 가져오기
 //
@@ -27,6 +28,11 @@ const IS_WIN = process.platform === 'win32';
 const REPO_HERDR = path.join(REPO, 'herdr');
 const HERDR_HOME = process.env.HERDR_APP_HOME || path.join(HOME, '.config', 'herdr-app');
 const GRID_MODS = ['grid-bar', 'grid-cell', 'grid-picker', 'grid-agents', 'grid-spaces'];
+// 이 레포 자체가 마켓플레이스(claude-setup)다. hq 플러그인은 본부 MCP 토큰을 환경 변수로만 받는다
+const HQ_PLUGIN = 'hq@claude-setup';
+const HQ_TOKEN_ENV = 'HQ_MCP_TOKEN';
+export const HQ_MARK = '<!-- hq-plugin -->';
+export const HQ_LINE = `${HQ_MARK} 오래 걸리는 GitHub 저장소 코드 작업은 hq:delegate 스킬로 본부 일꾼 풀에 맡길 수 있다(HQ_MCP_TOKEN 필요).`;
 
 // 네이티브 설치본(~/.local/bin/claude)이 PATH에 없는 셸(ssh 비로그인 등)에서도 찾도록
 {
@@ -237,7 +243,7 @@ function install() {
   }
   const summary = { ok: [], fail: [], skip: [] };
 
-  log('\n[1/5] 마켓플레이스');
+  log('\n[1/6] 마켓플레이스');
   const known = localMarketplaces();
   for (const mk of m.marketplaces) {
     const src = mk.repo || mk.url;
@@ -251,7 +257,7 @@ function install() {
     }
   }
 
-  log('\n[2/5] 플러그인');
+  log('\n[2/6] 플러그인');
   const installed = new Set(localPlugins());
   for (const p of m.plugins) {
     if (p.optional && !withOptional) {
@@ -265,7 +271,7 @@ function install() {
     (r.status === 0 ? summary.ok : summary.fail).push(p.id);
   }
 
-  log('\n[3/5] 스킬 패키지 (npx skills)');
+  log('\n[3/6] 스킬 패키지 (npx skills)');
   if (!has('npx')) {
     warn('npx가 없어 스킬 패키지를 건너뜁니다. Node.js를 설치한 뒤 다시 실행하세요.');
     summary.skip.push('스킬 패키지 전체');
@@ -282,7 +288,7 @@ function install() {
     }
   }
 
-  log('\n[4/5] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
+  log('\n[4/6] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
   if (fs.existsSync(REPO_SKILLS)) {
     const backupRoot = path.join(CLAUDE_DIR, 'skills-backup', new Date().toISOString().replace(/[:.]/g, '-'));
     for (const name of fs.readdirSync(REPO_SKILLS)) {
@@ -300,9 +306,25 @@ function install() {
     }
   }
 
-  log('\n[5/5] herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)');
+  log('\n[5/6] herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)');
   const hr = herdrInstall();
   summary.ok.push(...hr.ok); summary.skip.push(...hr.skip);
+
+  log('\n[6/6] hq 플러그인 (~/.claude/CLAUDE.md 한 줄·HQ_MCP_TOKEN)');
+  const hq = m.plugins.find((p) => p.id === HQ_PLUGIN);
+  if (!hq || (hq.optional && !withOptional)) log('  hq 플러그인을 설치하지 않아 건너뜁니다.');
+  else {
+    const file = path.join(CLAUDE_DIR, 'CLAUDE.md');
+    const r = ensureClaudeMdLine(file, { dry: DRY });
+    const said = { created: '파일을 만들고 한 줄 넣음', added: '한 줄 더함', updated: '표식 줄을 새 글로 바꿈', same: '이미 있음' }[r];
+    log(`  - ${file}: ${said}${DRY && r !== 'same' ? ' (dry-run, 쓰지 않음)' : ''}`);
+    if (!process.env[HQ_TOKEN_ENV]) {
+      warn(`환경 변수 ${HQ_TOKEN_ENV}이 없습니다. 본부 설정 › 연결에서 MCP 토큰을 만들어 넣어야 hq 도구가 붙습니다.`);
+      if (IS_WIN) log(`    Windows:  setx ${HQ_TOKEN_ENV} "<토큰>"   (새 터미널·Claude Code부터 보입니다)`);
+      else log(`    macOS·Linux:  셸 rc(~/.zshrc 또는 ~/.bashrc)에  export ${HQ_TOKEN_ENV}='<토큰>'  을 넣고 새 셸을 여세요`);
+      summary.skip.push(`${HQ_TOKEN_ENV} 설정`);
+    }
+  }
 
   log('\n=== 완료 ===');
   if (summary.fail.length) log('실패:', summary.fail.join(', '));
@@ -391,20 +413,58 @@ function collectDiff() {
   return { m, changes };
 }
 
+// ~/.claude/CLAUDE.md에 hq 한 줄을 넣는다(표식 주석으로 한 번만, 파일이 없으면 만든다).
+// 돌려주는 값: created(파일을 만듦) | added(끝에 더함) | updated(표식 줄 글을 바꿈) | same(그대로)
+export function ensureClaudeMdLine(file, { dry = false, line = HQ_LINE, mark = HQ_MARK } = {}) {
+  let text = null;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { /* 없음 */ }
+  let next, result;
+  if (text === null) {
+    next = line + '\n'; result = 'created';
+  } else {
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const lines = text.split(/\r?\n/);
+    const at = lines.findIndex((l) => l.includes(mark));
+    if (at >= 0) {
+      if (lines[at] === line) return 'same';
+      lines[at] = line; next = lines.join(eol); result = 'updated';
+    } else {
+      const sep = text === '' || /\r?\n$/.test(text) ? '' : eol;
+      next = text + sep + line + eol; result = 'added';
+    }
+  }
+  if (!dry) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, next, 'utf8');
+  }
+  return result;
+}
+
 // 공개 레포라서 올리기 전에 흔한 키 형식을 검사한다
 const SECRET_PATTERNS = [
   /gh[pousr]_[A-Za-z0-9]{30,}/, /github_pat_[A-Za-z0-9_]{30,}/, /sk-ant-[A-Za-z0-9_-]{20,}/,
   /sk-(proj-)?[A-Za-z0-9]{32,}/, /AKIA[0-9A-Z]{16}/, /xox[abpr]-[A-Za-z0-9-]{10,}/,
   /AIza[0-9A-Za-z_-]{35}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/, // 텔레그램 봇 토큰
+  /\bhq[mbcd]_[A-Za-z0-9]{24,}/, // 본부 MCP·봇·확인기·기기 토큰(플러그인은 ${HQ_MCP_TOKEN} 치환만 쓴다)
 ];
-function findSecrets() {
+// 검사 대상: manifest.json, skills/, plugins/, .claude-plugin/. 결과에는 파일과 형식만(원문은 싣지 않는다)
+export function findSecrets(root = REPO) {
   const hits = [];
-  const files = [MANIFEST, ...(fs.existsSync(REPO_SKILLS) ? listFiles(REPO_SKILLS).map((f) => path.join(REPO_SKILLS, f)) : [])];
+  const under = (dir) => (fs.existsSync(dir) ? listFiles(dir).map((f) => path.join(dir, f)) : []);
+  const files = [path.join(root, 'manifest.json'), ...['skills', 'plugins', '.claude-plugin'].flatMap((d) => under(path.join(root, d)))];
   for (const f of files) {
     let text; try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
-    for (const re of SECRET_PATTERNS) if (re.test(text)) { hits.push(`${path.relative(REPO, f)} (${re.source.slice(0, 20)}…)`); break; }
+    for (const re of SECRET_PATTERNS) if (re.test(text)) { hits.push(`${path.relative(root, f)} (${re.source.slice(0, 20)}…)`); break; }
   }
   return hits;
+}
+
+function check() {
+  const leaks = findSecrets();
+  if (!leaks.length) { log('비밀값으로 보이는 문자열이 없습니다 (manifest·skills/·plugins/·.claude-plugin/).'); return; }
+  log('비밀값으로 보이는 문자열이 있습니다 (공개 레포라 올리면 안 됩니다):');
+  for (const l of leaks) log('  ' + l);
+  process.exitCode = 1;
 }
 
 function exportState() {
@@ -444,14 +504,23 @@ function status() {
   log(missing.length ? `\nmanifest에 있는데 이 PC에 없는 플러그인:\n  ${missing.join('\n  ')}` : '\nmanifest의 플러그인은 모두 설치되어 있습니다.');
 }
 
-if (cmd === 'install' || cmd === 'update') install();
+// 시험(test/)이 함수만 가져다 쓸 때는 명령을 돌리지 않는다
+function isMain() {
+  if (!process.argv[1]) return false;
+  const norm = (p) => { try { p = fs.realpathSync(p); } catch { /* 그대로 */ } return IS_WIN ? p.toLowerCase() : p; };
+  return norm(path.resolve(process.argv[1])) === norm(fileURLToPath(import.meta.url));
+}
+
+if (!isMain()) { /* 가져다 쓰는 쪽(시험) */ }
+else if (cmd === 'install' || cmd === 'update') install();
 else if (cmd === 'export') exportState();
 else if (cmd === 'status') status();
+else if (cmd === 'check') check();
 else if (cmd === 'herdr') {
   if (argv[1] === 'export') herdrExport();
   else { log('herdr 에이전트 그리드 설치·업데이트'); herdrInstall(); }
 }
 else {
-  log('사용법: node setup.mjs <install|update|export|status|herdr [export]> [--with-optional] [--push] [--dry-run]');
+  log('사용법: node setup.mjs <install|update|export|status|check|herdr [export]> [--with-optional] [--push] [--dry-run]');
   process.exit(cmd ? 1 : 0);
 }
