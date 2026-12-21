@@ -7,8 +7,8 @@
 이 공정에서 "얇음"이 사라진다. 헤드의 각 절을 어느 그림이 증명하는지 대응시키고, 근거 없는 숫자는 `xx`로 남긴다.
 
 - 견본 이미지가 있으면 고른 형의 견본 **구도(배치·선 종류·강조 위치)**에 맞춘다. 숫자와 문구는 소재에서 가져온다.
-- 견본 10장 실물: `<자료>/samples10_v2.pptx` (텍스트는 `<자료>/samples10_text.md`)
-- 견본 목록 이미지: `<자료>/samples10-list.png`, 61장 전체 썸네일 `<자료>/samples61-part1.png`, `<자료>/samples61-part2.png`, 목차 `<자료>/pattern-toc.png`
+- 견본 10장 실물: `assets/samples10_v2.pptx` (텍스트는 `assets/samples10_text.md`)
+- 견본 목록 이미지: `assets/samples10-list.png`, 61장 전체 썸네일 `assets/samples61-part1.png`, `assets/samples61-part2.png`, 목차 `assets/pattern-toc.png`
 - 표의 "견본10" 열은 `samples10_v2.pptx`의 슬라이드 번호다. "61쪽"은 원작자 61장 견본집(유료, 미보유)의 페이지 번호다.
 
 ## 결정하게 한다 (자료 전체의 운용)

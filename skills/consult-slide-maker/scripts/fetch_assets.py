@@ -1,9 +1,9 @@
 """fetch_assets — 원작자(うちた)의 무료 공개 자료를 note에서 받아 자료 폴더에 둔다.
 
-이 스킬 폴더에는 원작자의 파일(견본 pptx·기사 이미지·일본어 원문 프롬프트)을 넣지 않는다.
-대신 PC마다 한 번 이 스크립트로 받는다.
+원작자의 파일(견본 pptx·기사 이미지·일본어 원문 프롬프트)은 공개 레포에 올리지 않으므로
+(스킬의 .localonly), 새 PC에서는 설치 후 한 번 이 스크립트로 받는다.
 
-    python fetch_assets.py              # 기본: ~/.claude/skill-assets/consult-slide-maker
+    python fetch_assets.py              # 기본: 이 스킬의 assets/
     python fetch_assets.py --dest DIR   # 다른 곳에
     python fetch_assets.py --force      # 이미 있어도 다시 받기
 
@@ -12,7 +12,7 @@
     article.md              기사 본문 텍스트
     samples10_v2.pptx       견본 10장 (기사 첨부)
     samples10_text.md       그 텍스트 (python-pptx가 있을 때)
-    *.png                   기사 이미지 8장
+    *.png                   기사 이미지 8장 (overview-5-steps.png = 전체 구조 그림)
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def cut(t, a, b):
 
 
 def main():
-    dest = os.path.join(os.path.expanduser("~"), ".claude", "skill-assets", "consult-slide-maker")
+    dest = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
     if "--dest" in sys.argv:
         dest = sys.argv[sys.argv.index("--dest") + 1]
     force = "--force" in sys.argv

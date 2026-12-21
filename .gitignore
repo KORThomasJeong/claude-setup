@@ -5,3 +5,5 @@ node_modules/
 .env
 *.local.json
 channels/
+# .localonly 로 표시한 이 PC 전용 파일 (원작자 저작물 등)
+skills/consult-slide-maker/assets/

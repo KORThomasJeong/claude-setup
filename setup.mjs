@@ -116,11 +116,39 @@ function listFiles(dir, base = dir) {
   }
   return out.sort();
 }
+// 스킬 폴더의 .localonly 에 적힌 경로(한 줄에 하나, 예: assets/)는 "이 PC 전용"이다.
+// 비교·교체·export에서 빼고, 설치할 때 지우지 않는다. 남의 저작물처럼 공개 레포에 올리면 안 되는 파일용.
+function localOnly(...dirs) {
+  const pre = [];
+  for (const d of dirs) {
+    const f = path.join(d, '.localonly');
+    if (!fs.existsSync(f)) continue;
+    for (const l of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const s = l.trim().replace(/\\/g, '/');
+      if (s && !s.startsWith('#')) pre.push(s);
+    }
+  }
+  return (rel) => pre.some((p) => rel.replace(/\\/g, '/').startsWith(p));
+}
 function sameTree(a, b) {
   if (!fs.existsSync(a) || !fs.existsSync(b)) return false;
-  const fa = listFiles(a), fb = listFiles(b);
+  const lo = localOnly(a, b);
+  const fa = listFiles(a).filter((f) => !lo(f)), fb = listFiles(b).filter((f) => !lo(f));
   if (fa.join('\n') !== fb.join('\n')) return false;
   return fa.every((f) => fs.readFileSync(path.join(a, f)).equals(fs.readFileSync(path.join(b, f))));
+}
+// 스킬 복사: .localonly 경로는 src에서 가져가지 않고, dst에 있던 것은 남긴다
+function copySkill(src, dst) {
+  const lo = localOnly(src, dst);
+  if (fs.existsSync(dst)) {
+    for (const f of listFiles(dst)) if (!lo(f)) fs.rmSync(path.join(dst, f), { force: true });
+  }
+  fs.mkdirSync(dst, { recursive: true });
+  for (const f of listFiles(src)) {
+    if (lo(f)) continue;
+    fs.mkdirSync(path.dirname(path.join(dst, f)), { recursive: true });
+    fs.copyFileSync(path.join(src, f), path.join(dst, f));
+  }
 }
 function copyTree(src, dst, skip = () => false) {
   fs.rmSync(dst, { recursive: true, force: true });
@@ -295,7 +323,7 @@ function install() {
         fs.cpSync(dst, path.join(backupRoot, name), { recursive: true, dereference: true });
         log(`  - ${name}: 기존 것을 ${backupRoot} 에 백업하고 교체`);
       } else log(`  - ${name}: 복사`);
-      if (!DRY) { fs.mkdirSync(USER_SKILLS, { recursive: true }); copyTree(src, dst); }
+      if (!DRY) { fs.mkdirSync(USER_SKILLS, { recursive: true }); copySkill(src, dst); }
       summary.ok.push(name);
     }
   }
@@ -381,7 +409,7 @@ function collectDiff() {
     const exists = fs.existsSync(dst);
     if (exists && !overwriteAll && !overwrite.has(name)) { differs.push(name); continue; }
     changes.push(`${exists ? '~' : '+'} skills/${name} (${why})`);
-    if (!DRY && cmd === 'export') copyTree(src, dst);
+    if (!DRY && cmd === 'export') copySkill(src, dst);
   }
   if (differs.length) {
     log(`레포와 내용이 다른 스킬 ${differs.length}개는 그대로 두었습니다: ${differs.join(', ')}`);

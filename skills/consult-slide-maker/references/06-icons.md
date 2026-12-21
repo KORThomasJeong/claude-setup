@@ -2,7 +2,7 @@
 
 필요한 장면에만 아이콘을 넣고 싶을 때 쓴다. 세련된 인상은 그대로 두고 아이콘만 더한다. 원문은 HTML 전용 규정이다 (pptx 직출은 원작자도 스킬판 전용이라고 함). pptx에서는 같은 규칙으로 Material Symbols SVG를 PNG로 바꿔 넣는다.
 
-예시 이미지: `<자료>/example-icons-stakeholder.png` (형 48 이해관계자 상관 맵에 주체 아이콘)
+예시 이미지: `assets/example-icons-stakeholder.png` (형 48 이해관계자 상관 맵에 주체 아이콘)
 
 ## 쓰는 것
 

@@ -2,18 +2,18 @@
 
 사람이 하는 일은 두 가지: 나온 설계도에 OK를 내는 것, 숫자 `xx`를 채우는 것.
 
-예시: `<자료>/example-input.png` (입력: 전사 약 9,000자 + 5줄 의뢰) → `<자료>/example-proposal-4p.png` (출력 4장, 수정 없음)
+예시: `assets/example-input.png` (입력: 전사 약 9,000자 + 5줄 의뢰) → `assets/example-proposal-4p.png` (출력 4장, 수정 없음)
 
 ## 준비물 3가지
 
 1. 이 스킬 (원문에서는 "궁극 프롬프트")
 2. 아래 루틴 프롬프트
-3. 견본 10장 (`<자료>/samples10_v2.pptx`, 목록 이미지 `<자료>/samples10-list.png`)
+3. 견본 10장 (`assets/samples10_v2.pptx`, 목록 이미지 `assets/samples10-list.png`)
 
 ## 설정 A｜간편판 (Claude·ChatGPT의 "프로젝트")
 
 1. 프로젝트를 하나 만든다 (이름은 "제안 자료" 등)
-2. 프로젝트 "지시"에 프롬프트 전문을 붙인다 (`<자료>/original-prompt-ja.md` 또는 이 스킬의 SKILL.md 요약)
+2. 프로젝트 "지시"에 프롬프트 전문을 붙인다 (`assets/original-prompt-ja.md` 또는 이 스킬의 SKILL.md 요약)
 3. 프로젝트 파일에 견본 10장 목록 이미지와 자사 사실(요금표, 서비스 개요 등 매번 쓰는 것)을 넣는다
 4. 회의가 끝나면 새 채팅을 열고, 루틴 프롬프트의 "배경" 3줄을 고쳐 붙이고, 그 아래에 전사를 붙인다
 5. 대장과 설계도가 돌아온다. 헤드만 세로로 읽어 맥이 통하면 OK를 내고 "HTML로", "pptx로"라고 이어 간다

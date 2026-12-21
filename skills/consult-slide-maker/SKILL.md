@@ -5,15 +5,23 @@ description: 컨설팅 품질 슬라이드(경영회의에서 "읽고 끝"이 �
 
 # 컨설팅 슬라이드 메이커 (우치타식 재구성판)
 
-원작: うちた「AIで資料作成を終わらす。コンサル品質を求めて辿り着いた究極プロンプト×見本61枚」(note, 2026-12-19판)의 무료 공개 프롬프트·이미지를 스킬 구조로 재구성했다. 원문은 `<자료>/original-prompt-ja.md`.
+원작: うちた「AIで資料作成を終わらす。コンサル品質を求めて辿り着いた究極プロンプト×見本61枚」(note, 2026-12-19판)의 무료 공개 프롬프트·이미지를 스킬 구조로 재구성했다. 원문은 `assets/original-prompt-ja.md`.
 
-## 원작 자료 (`<자료>`)
+## 원작 자료 (`assets/`)
 
-이 스킬 폴더에는 원작자의 파일을 넣지 않는다. 견본 pptx·기사 이미지·일본어 원문 프롬프트는 PC마다 한 번 받아 둔다.
+| 파일 | 내용 |
+|---|---|
+| `assets/samples10_v2.pptx` | **원작 견본 10장** (형 02·03·07·11·14·20·32·37·41·45). 텍스트는 `assets/samples10_text.md` |
+| `assets/overview-5-steps.png` | 5공정 전체 구조 그림 (→ `references/00-overview.md`에 전부 옮김) |
+| `assets/samples10-list.png` | 견본 10장 목록. **형을 고를 때 이 이미지를 보고 구도를 맞춘다** |
+| `assets/samples61-part1.png`, `samples61-part2.png` | 견본 61장 전체 썸네일 |
+| `assets/pattern-toc.png` | 형 목차 (용도별, 견본 쪽 번호) |
+| `assets/example-input.png`, `example-proposal-4p.png` | 회의 전사 → 제안서 4장 실제 예 |
+| `assets/example-icons-stakeholder.png` | 아이콘판 예 (형 48) |
+| `assets/original-prompt-ja.md` | 원문 프롬프트 3종 (일본어) |
 
-- `<자료>` = `~/.claude/skill-assets/consult-slide-maker/`
-- 비어 있으면: `python scripts/fetch_assets.py` (note 기사의 무료 공개 부분을 받는다)
-- 받지 못해도 스킬은 동작한다. 형의 구도는 `references/03-patterns-48.md` 설명만으로 잡는다
+- `assets/`는 원작자의 저작물이라 `.localonly`로 표시해 공개 레포(claude-setup)에는 올리지 않는다. 다른 PC에서는 설치 후 `python scripts/fetch_assets.py`를 한 번 실행하면 note 기사에서 같은 파일을 받는다
+- 견본 pptx는 실물 참고용이다. 좌표·크기를 재려면 python-pptx로 열어 본다 (960×540pt, 섹션 14pt y34.5 / 헤드 24pt y65.5 / 도표 제목 12pt y118 / 주석 9pt y496.5 / 출처 10pt y515.5)
 
 **목표**: 각 페이지의 헤드 메시지만 세로로 읽어도 자료의 결론과 논점이 재구성되고, 모든 헤드가 본체만 보고는 쓸 수 없는 한 문장(판단어를 가진 완전문)이며, 모든 숫자에 출처나 시산 전제가 있는 자료.
 
@@ -21,9 +29,10 @@ description: 컨설팅 품질 슬라이드(경영회의에서 "읽고 끝"이 �
 
 | 단계 | 읽을 것 |
 |---|---|
+| **처음에 (항상)** | `references/00-overview.md` (5공정 전체 구조. 원작 그림을 빠짐없이 옮김) |
 | 헤드 쓰기 (항상) | `references/01-headline.md` |
 | 여러 장일 때 대장 짜기 | `references/02-logic.md` |
-| 형 고르기 (항상) | `references/03-patterns-48.md` + 견본 이미지 `<자료>/samples10-list.png`, 필요하면 `<자료>/samples61-part1.png`·`part2.png` |
+| 형 고르기 (항상) | `references/03-patterns-48.md` + 견본 이미지 `assets/samples10-list.png`, 고른 형이 견본 10장에 있으면 `assets/samples10_v2.pptx`의 해당 장, 없으면 `assets/samples61-part1.png`·`part2.png` |
 | HTML·pptx 그리기 | `references/04-design-standard.md` + `scripts/cslide.py` |
 | 검증 | `references/05-verify.md` + `scripts/head_check.py`·`scripts/layout_check.py` |
 | 아이콘을 원할 때만 | `references/06-icons.md` |
