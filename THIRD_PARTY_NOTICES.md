@@ -11,6 +11,8 @@
 
 `herdr/mods/grid-agents`, `herdr/mods/grid-spaces`는 [herdr](https://herdr.dev) 0.1.16의 기본 mod `agents`, `spaces`를 복제해 수정한 것입니다(Apache License 2.0). 바꾼 내용은 각 `main.js` 맨 위에 적혀 있고, 라이선스 전문은 [herdr/LICENSE-herdr](herdr/LICENSE-herdr)에 있습니다.
 
+`skills/consult-slide-maker`는 うちた(note @uchita_success)의 기사 「AIで資料作成を終わらす。コンサル品質を求めて辿り着いた究極プロンプト×見本61枚」(https://note.com/uchita_success/n/na5babdc58b0e)에서 무료 공개된 방법론을 한국어로 재구성한 것입니다. 원작자의 파일(견본 pptx, 기사 이미지, 원문 프롬프트)은 이 레포에 포함하지 않으며, `scripts/fetch_assets.py`가 설치한 PC에서 원본 기사로부터 직접 받습니다. 방법론의 저작권은 원작자에게 있습니다. `scripts/`의 코드는 이 레포에서 새로 작성했습니다.
+
 `manifest.json`이 설치하는 플러그인과 스킬 패키지는 이 레포에 포함되지 않으며, 설치할 때 각 원본에서 받아옵니다.
 
 ## MIT License

@@ -167,7 +167,7 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 - [awslabs/agent-plugins](https://github.com/awslabs/agent-plugins): aws-architecture-diagram
 
 **`skills/`에 든 것**
-- 직접 만든 스킬: research-sources(국내외 논문·건설 자료 API 수집), lookbook(design-lookbook 프리셋 적용), g-c-design-system
+- 직접 만든 스킬: research-sources(국내외 논문·건설 자료 API 수집), lookbook(design-lookbook 프리셋 적용), g-c-design-system, consult-slide-maker(우치타식 컨설팅 슬라이드 설계·pptx 생성·헤드/레이아웃 검사)
 - 원본에서 사라졌거나 이름이 바뀐 스킬의 사본: mattpocock 옛 스킬(caveman, diagnose, to-prd 등), styleseed(ss-*, styleseed-design-review), reverse-engineer-anything
 
 **`herdr/`에 든 것**
@@ -184,6 +184,7 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 ## 주의
 
 - `reverse-engineer-anything`은 `rea` MCP 서버(`npx -y rea-agents@6.7.0 mcp`)가 있어야 동작합니다. MCP 서버는 이 레포가 설치하지 않습니다.
+- `consult-slide-maker`는 `python-pptx`가 필요합니다. 원작자의 견본 pptx·이미지는 레포에 없으니, 설치한 PC에서 `python ~/.claude/skills/consult-slide-maker/scripts/fetch_assets.py`를 한 번 실행해 `~/.claude/skill-assets/`에 받으세요.
 - `research-sources`는 `KCI_API_KEY`, `SCIENCEON_TOKEN` 같은 키를 환경변수에서 읽습니다.
 - Windows에서는 일부 마켓플레이스의 경로가 260자를 넘어서, `install.ps1`이 `git config --global core.longpaths true`를 켭니다.
 - 스킬은 에이전트 권한으로 실행됩니다. 남의 구성을 설치하기 전에 내용을 한 번 훑어보세요.
