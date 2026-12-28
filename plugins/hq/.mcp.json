@@ -1,0 +1,9 @@
+{
+  "hq": {
+    "type": "http",
+    "url": "https://hq-mcp.heerak.kr/mcp",
+    "headers": {
+      "Authorization": "Bearer ${HQ_MCP_TOKEN}"
+    }
+  }
+}

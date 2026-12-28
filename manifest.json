@@ -35,6 +35,10 @@
     {
       "name": "kordoc",
       "repo": "chrisryugj/kordoc"
+    },
+    {
+      "name": "claude-setup",
+      "repo": "KORThomasJeong/claude-setup"
     }
   ],
   "plugins": [
@@ -67,6 +71,10 @@
     },
     {
       "id": "kordoc@kordoc"
+    },
+    {
+      "id": "hq@claude-setup",
+      "note": "HQ_MCP_TOKEN 환경변수 필요"
     },
     {
       "id": "telegram@claude-plugins-official",

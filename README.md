@@ -159,6 +159,7 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 | impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
 | ui-ux-pro-max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) |
 | kordoc | [chrisryugj/kordoc](https://github.com/chrisryugj/kordoc) (MCP 서버까지 쓰려면 `npx -y kordoc setup` 따로 실행) |
+| hq | 이 레포(`.claude-plugin/marketplace.json`, `plugins/hq`) — 아래 [hq 플러그인](#hq-플러그인본부에-맡기기) |
 | telegram (선택) | anthropics/claude-plugins-official (봇 토큰을 PC마다 따로 설정) |
 
 **스킬 패키지** (`npx skills`로 설치)
@@ -179,7 +180,35 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 - `c-monitor` 플러그인·마켓플레이스: 상태줄 연결을 끊어 제외
 - 특정 프로젝트 전용 스킬: 그 프로젝트의 `.claude/skills`에 두는 것이 맞음
 - claude.ai 계정 스킬(`~/.claude/skills/synced`): 같은 계정으로 로그인하면 자동으로 들어옴
-- `settings.json`, 토큰, MCP 서버 설정: PC마다 다르거나 비밀값이 있음
+- `settings.json`, 토큰, MCP 서버 설정: PC마다 다르거나 비밀값이 있음 (hq 플러그인의 MCP 서버는 주소만 들어 있고 토큰은 환경 변수)
+
+## hq 플러그인(본부에 맡기기)
+
+이 레포는 그 자체로 마켓플레이스(`claude-setup`)이기도 합니다. 여기에 든 `hq` 플러그인은 개인 본부(hq)의 일꾼 풀에 오래 걸리는 GitHub 저장소 코드 작업을 맡기고, 끝나면 PR 주소와 SHA를 받아 옵니다.
+
+- MCP 서버 `hq`(`https://hq-mcp.heerak.kr/mcp`): 도구 `delegate`·`wait_result`·`list_delegations`. Claude Code에서는 `mcp__plugin_hq_hq__…`로 보입니다.
+- 스킬 `hq:delegate`: 맡기기 → `.hq/delegations.json`에 기록 → `wait_result` 되풀이 → `gh pr view`로 PR·SHA 확인. 새 세션에서는 `.hq/delegations.json`이나 `list_delegations`로 회수합니다.
+- 설치 마지막 단계가 `~/.claude/CLAUDE.md`에 `<!-- hq-plugin -->` 표식이 붙은 한 줄을 넣습니다(파일이 없으면 만들고, 몇 번을 실행해도 한 줄).
+
+**토큰은 레포에 넣지 않습니다.** `plugins/hq/.mcp.json`은 `Authorization: Bearer ${HQ_MCP_TOKEN}`처럼 환경 변수 이름만 적혀 있고, 값은 PC마다 OS 환경 변수로 넣습니다. 본부 **설정 › 봇·MCP 토큰**에서 PC마다 하나씩 만드세요.
+
+```powershell
+setx HQ_MCP_TOKEN "<토큰>"        # Windows: 새 터미널·Claude Code부터 보입니다
+```
+```sh
+echo "export HQ_MCP_TOKEN='<토큰>'" >> ~/.zshrc   # macOS·Linux: 쓰는 셸의 rc 파일
+```
+
+토큰이 없으면 설치가 경고만 하고 넘어갑니다(hq 도구가 붙지 않을 뿐 다른 것은 그대로). 서버(VPS)에는 넣지 않습니다.
+
+## 올리기 전 검사
+
+공개 레포라서 `export`가 커밋 전에 비밀값 형식(GitHub·Anthropic·AWS·텔레그램 토큰, 개인 키, 본부 `hqm_`/`hqb_`/`hqc_`/`hqd_` 토큰)을 찾고, 있으면 멈춥니다. 직접 고친 뒤에는 따로 돌려 볼 수 있습니다.
+
+```sh
+node setup.mjs check          # manifest.json·skills/·plugins/·.claude-plugin/ 검사, 있으면 exit 1
+node --test                   # setup.mjs 시험(test/)
+```
 
 ## 주의
 
