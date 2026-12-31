@@ -166,6 +166,14 @@ CLAUDE_SETUP_REPO=https://github.com/나/claude-setup.git sh install.sh
 - [mattpocock/skills](https://github.com/mattpocock/skills) 31개
 - [vercel-labs/skills](https://github.com/vercel-labs/skills): find-skills
 - [awslabs/agent-plugins](https://github.com/awslabs/agent-plugins): aws-architecture-diagram
+- [coder-xieshijie/dev-skills](https://github.com/coder-xieshijie/dev-skills): tech-diagram만 (같은 레포의 나머지 스킬은 설치하지 않음)
+
+**tech-diagram**
+[Xie Shijie](https://github.com/coder-xieshijie)의 기술 다이어그램 스킬입니다. 설계 문서·PR·발표용 그림(아키텍처, 흐름, 시퀀스, 상태 기계, 스키마, 정량 차트 등)을 편집 가능한 HTML과 레이아웃을 검사한 PNG로 그립니다. 스타일은 네 가지입니다.
+- `sketch` (기본): MiniMax 손그림. 점무늬 따뜻한 종이 바탕, 산호색 초점, 빗금 그림자
+- `minimax`: MiniMax 엔지니어링. 같은 색의 둥근 벡터 SVG. 기술 보고서와 수치 비교에 맞음
+- `morandi`: 모란디 블루프린트. 저채도 9색 역할 구분과 모듈 번호. 모듈이 많은 시스템 구성도에 맞음
+- `draft`: 초안 손그림. 아이보리 바탕의 굵은 직각 선과 세리프. 화이트보드·논문 삽화 느낌
 
 **`skills/`에 든 것**
 - 직접 만든 스킬: research-sources(국내외 논문·건설 자료 API 수집), lookbook(design-lookbook 프리셋 적용), g-c-design-system, consult-slide-maker(우치타식 컨설팅 슬라이드 설계·pptx 생성·헤드/레이아웃 검사)
@@ -216,6 +224,7 @@ node --test                   # setup.mjs 시험(test/)
 - `consult-slide-maker`는 `python-pptx`가 필요합니다. 원작자의 견본 pptx·이미지는 레포에 없으니, 설치한 PC에서 `python ~/.claude/skills/consult-slide-maker/scripts/fetch_assets.py`를 한 번 실행해 스킬의 `assets/`에 받으세요.
 - 스킬 폴더의 `.localonly`에 적힌 경로(예: `assets/`)는 그 PC 전용입니다. `install`은 지우지 않고, `export`는 레포로 가져오지 않습니다.
 - `research-sources`는 `KCI_API_KEY`, `SCIENCEON_TOKEN` 같은 키를 환경변수에서 읽습니다.
+- `tech-diagram`의 PNG 렌더에는 Google Chrome 또는 Chromium이 필요합니다. 경로가 기본 위치가 아니면 `CHROME`에 실행 파일을 넣습니다. 원본 레포는 Node.js 24 이상을 요구합니다. `draft` 스타일의 한자 세리프(Noto Serif SC)는 글꼴이 없으면 Google Fonts에서 받습니다. Chrome·Node 24·글꼴은 이 레포가 설치하지 않습니다.
 - Windows에서는 일부 마켓플레이스의 경로가 260자를 넘어서, `install.ps1`이 `git config --global core.longpaths true`를 켭니다.
 - 스킬은 에이전트 권한으로 실행됩니다. 남의 구성을 설치하기 전에 내용을 한 번 훑어보세요.
 

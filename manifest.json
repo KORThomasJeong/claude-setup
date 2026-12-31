@@ -130,6 +130,12 @@
       "skills": [
         "aws-architecture-diagram"
       ]
+    },
+    {
+      "source": "coder-xieshijie/dev-skills",
+      "skills": [
+        "tech-diagram"
+      ]
     }
   ],
   "ignorePlugins": [
