@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { detectLicense, diffTrees, formatSummary, parseLock, updateSkills } from '../vendor.mjs';
+import { detectLicense, diffTrees, formatSummary, parseLock, renderSkillList, skillDescription, syncSkillList, updateSkills, SKILL_LIST_START, SKILL_LIST_END } from '../vendor.mjs';
 
 const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'claude-setup-vendor-'));
 
@@ -149,4 +149,37 @@ test('diffTrees 와 formatSummary: 추가·삭제·변경을 한 줄씩 보여 �
   assert.match(text, /~ keep\.md/);
   fs.rmSync(a, { recursive: true, force: true });
   fs.rmSync(b, { recursive: true, force: true });
+});
+
+test('skillDescription: 한 줄 설명과 접힌 설명을 읽고, 표의 세로줄은 이스케이프한다', () => {
+  assert.equal(skillDescription('---\nname: demo\ndescription: Ask which skill fits.\n---\n'), 'Ask which skill fits.');
+  assert.equal(skillDescription('---\nname: demo\ndescription: "quoted | pipe"\n---\n'), 'quoted | pipe');
+  assert.equal(skillDescription('---\nname: demo\ndescription: >\n  first line\n  second line\n---\n'), 'first line second line');
+});
+
+test('syncSkillList: lock 과 SKILL.md 로 README 표시 구간을 다시 쓴다', () => {
+  const repo = tmpDir();
+  const sha = 'b'.repeat(40);
+  fs.mkdirSync(path.join(repo, 'skills', 'vendor', 'owner__repo', 'demo'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'skills', 'vendor', 'owner__repo', 'demo', 'SKILL.md'), '---\nname: demo\ndescription: Draw a diagram.\n---\n');
+  fs.mkdirSync(path.join(repo, 'skills', 'research-sources'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'skills', 'research-sources', 'SKILL.md'), '---\nname: research-sources\ndescription: Collect papers.\n---\n');
+  fs.writeFileSync(path.join(repo, 'skills.lock.json'), JSON.stringify({
+    version: 1,
+    skills: [{
+      name: 'demo', source: 'owner/repo', path: 'skills/demo',
+      vendorPath: 'skills/vendor/owner__repo/demo', commit: sha, license: 'MIT', fetchedAt: '2027-01-01',
+    }],
+  }));
+  fs.writeFileSync(path.join(repo, 'README.md'), `# demo\n\n${SKILL_LIST_START}\nold\n${SKILL_LIST_END}\n`);
+  assert.equal(syncSkillList(repo), true);
+  const readme = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
+  assert.match(readme, /\[owner\/repo\]\(https:\/\/github.com\/owner\/repo\)/);
+  assert.match(readme, /\| demo \| Draw a diagram\. \| MIT \|/);
+  assert.match(readme, /\| research-sources \| Collect papers\. \| MIT \|/);
+  assert.equal(readme.includes('old'), false);
+  assert.equal(syncSkillList(repo), false);
+  const rendered = renderSkillList(repo);
+  assert.match(rendered, /고정한 스킬 1개/);
+  fs.rmSync(repo, { recursive: true, force: true });
 });
