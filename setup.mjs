@@ -8,6 +8,8 @@
 //   node setup.mjs check                                    올리기 전 비밀값 검사(manifest·skills/·plugins/·.claude-plugin/)
 //   node setup.mjs herdr   [--reset-layout] [--dry-run]     herdr 에이전트 그리드(herdr/)만 설치·업데이트
 //   node setup.mjs herdr export                             이 PC의 그리드 mod 수정본을 레포 herdr/ 로 가져오기
+//   node setup.mjs update-skills [이름...] [--ref 이름] [--dry-run]
+//                                                          고정해 둔 스킬을 원본에서 다시 받아 skills/vendor 와 skills.lock.json 을 갱신
 //
 // 원칙: 추가만 한다. manifest에서 빠진 항목을 PC에서 지우거나, PC에 없는 항목을 manifest에서 지우지 않는다.
 
@@ -16,6 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readLock, updateSkills, vendoredSkills } from './vendor.mjs';
 
 const REPO = path.dirname(fileURLToPath(import.meta.url));
 const MANIFEST = path.join(REPO, 'manifest.json');
@@ -299,13 +302,44 @@ function install() {
     (r.status === 0 ? summary.ok : summary.fail).push(p.id);
   }
 
-  log('\n[3/6] 스킬 패키지 (npx skills)');
-  if (!has('npx')) {
+  log('\n[3/7] 고정한 스킬 (repo skills/vendor → ~/.claude/skills)');
+  const backupRoot = path.join(CLAUDE_DIR, 'skills-backup', new Date().toISOString().replace(/[:.]/g, '-'));
+  const installOne = (name, src) => {
+    const dst = path.join(USER_SKILLS, name);
+    let linked = false;
+    try { linked = fs.lstatSync(dst).isSymbolicLink(); } catch { /* 없음 */ }
+    if (!linked && sameTree(src, dst)) { log(`  - ${name}: 변경 없음`); return; }
+    if ((linked || fs.existsSync(dst)) && !DRY) {
+      fs.mkdirSync(backupRoot, { recursive: true });
+      fs.cpSync(dst, path.join(backupRoot, name), { recursive: true, dereference: true });
+      if (linked) fs.rmSync(dst, { force: true });
+      log(`  - ${name}: 기존 것을 ${backupRoot} 에 백업하고 교체`);
+    } else log(`  - ${name}: 복사`);
+    if (!DRY) { fs.mkdirSync(USER_SKILLS, { recursive: true }); copySkill(src, dst); }
+    summary.ok.push(name);
+  };
+  let vendored = [];
+  try { vendored = vendoredSkills(REPO); } catch (e) {
+    summary.fail.push('skills.lock.json');
+    warn(e.message);
+  }
+  for (const s of vendored) {
+    if (!fs.existsSync(path.join(s.dir, 'SKILL.md'))) {
+      summary.fail.push(s.name);
+      warn(`레포에 ${s.vendorPath || s.name} 이 없습니다. node setup.mjs update-skills ${s.name} 로 다시 받으세요.`);
+      continue;
+    }
+    installOne(s.name, s.dir);
+  }
+
+  log('\n[4/7] 설치 때 받는 스킬 패키지 (npx skills)');
+  const pending = (m.skillPackages || []).filter((pkg) => pkg.skills === '*' || pkg.skills?.length);
+  if (!pending.length) log('  없음');
+  else if (!has('npx')) {
     warn('npx가 없어 스킬 패키지를 건너뜁니다. Node.js를 설치한 뒤 다시 실행하세요.');
     summary.skip.push('스킬 패키지 전체');
   } else {
-    for (const pkg of m.skillPackages) {
-      if (pkg.skills !== '*' && !pkg.skills?.length) continue;
+    for (const pkg of pending) {
       const args = ['-y', 'skills', 'add', pkg.source, '-g', '-y', '-a', 'claude-code'];
       if (pkg.skills === '*') args.push('-s', '*');
       else for (const s of pkg.skills) args.push('-s', s);
@@ -316,29 +350,21 @@ function install() {
     }
   }
 
-  log('\n[4/6] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
+  log('\n[5/7] 직접 만든 스킬 (repo skills/ → ~/.claude/skills)');
   if (fs.existsSync(REPO_SKILLS)) {
-    const backupRoot = path.join(CLAUDE_DIR, 'skills-backup', new Date().toISOString().replace(/[:.]/g, '-'));
     for (const name of fs.readdirSync(REPO_SKILLS)) {
+      if (name === 'vendor') continue;
       const src = path.join(REPO_SKILLS, name);
       if (!isRealDir(src)) continue;
-      const dst = path.join(USER_SKILLS, name);
-      if (sameTree(src, dst)) { log(`  - ${name}: 변경 없음`); continue; }
-      if (fs.existsSync(dst) && !DRY) {
-        fs.mkdirSync(backupRoot, { recursive: true });
-        fs.cpSync(dst, path.join(backupRoot, name), { recursive: true, dereference: true });
-        log(`  - ${name}: 기존 것을 ${backupRoot} 에 백업하고 교체`);
-      } else log(`  - ${name}: 복사`);
-      if (!DRY) { fs.mkdirSync(USER_SKILLS, { recursive: true }); copySkill(src, dst); }
-      summary.ok.push(name);
+      installOne(name, src);
     }
   }
 
-  log('\n[5/6] herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)');
+  log('\n[6/7] herdr 에이전트 그리드 (repo herdr/ → ~/.config/herdr-app)');
   const hr = herdrInstall();
   summary.ok.push(...hr.ok); summary.skip.push(...hr.skip);
 
-  log('\n[6/6] hq 플러그인 (~/.claude/CLAUDE.md 한 줄·HQ_MCP_TOKEN)');
+  log('\n[7/7] hq 플러그인 (~/.claude/CLAUDE.md 한 줄·HQ_MCP_TOKEN)');
   const hq = m.plugins.find((p) => p.id === HQ_PLUGIN);
   if (!hq || (hq.optional && !withOptional)) log('  hq 플러그인을 설치하지 않아 건너뜁니다.');
   else {
@@ -386,12 +412,13 @@ function collectDiff() {
     m.plugins.push({ id }); changes.push(`+ 플러그인 ${id}`);
   }
 
-  // 스킬 패키지 (npx skills 잠금 파일 기준)
+  // 스킬 패키지 (npx skills 잠금 파일 기준). 레포에 고정한 스킬은 export 로 다시 넣지 않는다.
+  const vendoredNames = new Set(readLock(path.join(REPO, 'skills.lock.json')).skills.map((s) => s.name));
   const pkgBySource = Object.fromEntries(m.skillPackages.map((p) => [p.source, p]));
   const lock = localLock();
   const vendor = []; // 원본 레포에서 사라진 스킬 → repo skills/ 로 보관
   for (const [name, info] of Object.entries(lock)) {
-    if (ignoreSkills.has(name)) continue;
+    if (ignoreSkills.has(name) || vendoredNames.has(name)) continue;
     const source = info.source;
     if (!source) continue;
     const up = upstreamSkills(source);
@@ -405,7 +432,7 @@ function collectDiff() {
   const custom = [...vendor];
   if (fs.existsSync(USER_SKILLS)) {
     for (const name of fs.readdirSync(USER_SKILLS)) {
-      if (name === 'synced' || name.startsWith('.') || ignoreSkills.has(name) || lock[name]) continue;
+      if (name === 'synced' || name === 'vendor' || name.startsWith('.') || ignoreSkills.has(name) || lock[name] || vendoredNames.has(name)) continue;
       const p = path.join(USER_SKILLS, name);
       if (!isRealDir(p) || !fs.existsSync(path.join(p, 'SKILL.md'))) continue;
       // 패키지 스킬을 복사해 둔 것이면 패키지 쪽으로 분류
@@ -479,7 +506,7 @@ const SECRET_PATTERNS = [
 export function findSecrets(root = REPO) {
   const hits = [];
   const under = (dir) => (fs.existsSync(dir) ? listFiles(dir).map((f) => path.join(dir, f)) : []);
-  const files = [path.join(root, 'manifest.json'), ...['skills', 'plugins', '.claude-plugin'].flatMap((d) => under(path.join(root, d)))];
+  const files = [path.join(root, 'manifest.json'), path.join(root, 'skills.lock.json'), ...['skills', 'plugins', '.claude-plugin'].flatMap((d) => under(path.join(root, d)))];
   for (const f of files) {
     let text; try { text = fs.readFileSync(f, 'utf8'); } catch { continue; }
     for (const re of SECRET_PATTERNS) if (re.test(text)) { hits.push(`${path.relative(root, f)} (${re.source.slice(0, 20)}…)`); break; }
@@ -548,7 +575,27 @@ else if (cmd === 'herdr') {
   if (argv[1] === 'export') herdrExport();
   else { log('herdr 에이전트 그리드 설치·업데이트'); herdrInstall(); }
 }
+else if (cmd === 'update-skills') {
+  const names = [];
+  let ref = null;
+  for (let i = 1; i < argv.length; i++) {
+    if (argv[i] === '--ref') { ref = argv[++i]; continue; }
+    if (argv[i] === '--dry-run') continue;
+    if (argv[i].startsWith('--')) { log(`모르는 옵션: ${argv[i]}`); process.exit(1); }
+    names.push(argv[i]);
+  }
+  if (ref === '') { log('--ref 뒤에 브랜치·태그·커밋을 적으세요'); process.exit(1); }
+  try {
+    const { summary, failed } = updateSkills({ repoRoot: REPO, names, ref, dry: DRY, log });
+    log(summary);
+    if (DRY) log('\n(dry-run) 파일은 바꾸지 않았습니다.');
+    if (failed) process.exitCode = 1;
+  } catch (e) {
+    log(e.message);
+    process.exitCode = 1;
+  }
+}
 else {
-  log('사용법: node setup.mjs <install|update|export|status|check|herdr [export]> [--with-optional] [--push] [--dry-run]');
+  log('사용법: node setup.mjs <install|update|export|status|check|update-skills|herdr [export]> [--with-optional] [--push] [--dry-run] [--ref 이름]');
   process.exit(cmd ? 1 : 0);
 }
