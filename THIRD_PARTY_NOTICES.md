@@ -5,7 +5,7 @@
 
 | 스킬 | 원본 | 저작권 |
 |---|---|---|
-| caveman, design-an-interface, diagnose, edit-article, obsidian-vault, qa, request-refactor-plan, resolving-merge-conflicts, review, setup-pre-commit, to-issues, to-prd, ubiquitous-language, write-a-skill, writing-great-skills, zoom-out | https://github.com/mattpocock/skills | Copyright (c) 2026 Matt Pocock |
+| caveman, design-an-interface, diagnose, edit-article, obsidian-vault, qa, request-refactor-plan, resolving-merge-conflicts, review, to-issues, to-prd, ubiquitous-language, write-a-skill, writing-great-skills, zoom-out | https://github.com/mattpocock/skills | Copyright (c) 2026 Matt Pocock |
 | ss-a11y, ss-audit, ss-component, ss-copy, ss-feedback, ss-flow, ss-lint, ss-motion, ss-page, ss-pattern, ss-review, ss-score, ss-setup, ss-tokens, ss-update, styleseed-design-review | https://github.com/bitjaru/styleseed | Copyright (c) 2026 StyleSeed Contributors |
 | reverse-engineer-anything | https://github.com/morluto/rea (npm `rea-agents`) | Copyright (c) 2026 morluto |
 
@@ -23,8 +23,6 @@
 | find-skills | https://github.com/vercel-labs/skills | MIT, Copyright (c) 2026 Vercel, Inc. | `d39719a60cc463f507bec94c362b15b2bdd08a4e` |
 | aws-architecture-diagram | https://github.com/awslabs/agent-plugins | Apache-2.0. NOTICE: Agent Plugins for AWS, Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. | `166915af63c9d3eb7e966c810845cb14e599eb3b` |
 | tech-diagram | https://github.com/coder-xieshijie/dev-skills | MIT, Copyright (c) 2026 Xie Shijie | `15d5adfe9e79a1df8eb5ffd6755698b12b29ad8d` |
-
-`setup-pre-commit`은 mattpocock/skills에서 삭제되어, 마지막으로 들어 있던 커밋 `321658273cb1d20b76026717d027d505790106d4`의 사본을 `skills/setup-pre-commit/`에 두었습니다. 라이선스는 MIT입니다.
 
 `tech-diagram`의 제3자 고지 전문은 그 스킬 폴더의 `THIRD_PARTY_NOTICES.md`에 있습니다. 시각 유형 참고는 cathrynlavery/diagram-design(MIT, Copyright (c) 2025 Cathryn Lavery), 손그림 도우미·예제·draft 템플릿은 TrentChou/handdrawn-diagram(MIT, Copyright (c) 2026 TrentChou), `assets/vendor/rough.js`는 rough.js 4.6.6(MIT, Copyright (c) 2019 Preet Shihn)입니다. `draft` 스타일이 참조하는 Noto Serif SC는 SIL Open Font License 1.1이며 스킬에 포함되어 있지 않습니다.
 

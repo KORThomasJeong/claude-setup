@@ -192,7 +192,7 @@ node setup.mjs update-skills --ref v0.27.0 tech-diagram
 
 **`skills/`에 든 것**
 - 직접 만든 스킬: research-sources(국내외 논문·건설 자료 API 수집), lookbook(design-lookbook 프리셋 적용), g-c-design-system, consult-slide-maker(우치타식 컨설팅 슬라이드 설계·pptx 생성·헤드/레이아웃 검사)
-- 원본에서 사라졌거나 이름이 바뀐 스킬의 사본: mattpocock 옛 스킬(caveman, diagnose, to-prd, setup-pre-commit 등), styleseed(ss-*, styleseed-design-review), reverse-engineer-anything
+- 원본에서 사라졌거나 이름이 바뀐 스킬의 사본: mattpocock 옛 스킬(caveman, diagnose, to-prd 등), styleseed(ss-*, styleseed-design-review), reverse-engineer-anything
 
 **`herdr/`에 든 것**
 - herdr 에이전트 그리드: 레이아웃 `grid.json`(빈 템플릿)과 mod 5개(`grid-bar`, `grid-cell`, `grid-picker`, `grid-agents`, `grid-spaces`)
