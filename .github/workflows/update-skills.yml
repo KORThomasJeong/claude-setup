@@ -1,0 +1,64 @@
+# 고정해 둔 스킬을 매주 원본 기본 브랜치에서 다시 받아, 바뀐 것이 있으면 PR 하나만 연다.
+# 자동 병합하지 않는다. 토큰은 기본 GITHUB_TOKEN 이고, 권한은 내용 쓰기와 PR 쓰기뿐이다.
+name: update vendored skills
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: 원본에서 스킬 다시 받기
+        id: update
+        run: |
+          set -euo pipefail
+          node setup.mjs update-skills | tee /tmp/skill-update.txt
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 바뀐 것이 있으면 PR 하나를 열거나 갱신
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch=chore/update-vendored-skills
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$branch"
+          git add -A
+          git commit -m '고정한 스킬을 원본 최신으로 갱신'
+          git push --force-with-lease origin "HEAD:refs/heads/$branch"
+          {
+            echo '고정해 둔 스킬을 원본 기본 브랜치에서 다시 받았습니다. 자동으로 병합하지 않습니다.'
+            echo
+            echo '```'
+            cat /tmp/skill-update.txt
+            echo '```'
+          } > /tmp/skill-pr.md
+          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --body-file /tmp/skill-pr.md
+          else
+            gh pr create --base main --head "$branch" --title '고정한 스킬 업데이트' --body-file /tmp/skill-pr.md
+          fi

@@ -13,7 +13,18 @@
 
 `skills/consult-slide-maker`는 うちた(note @uchita_success)의 기사 「AIで資料作成を終わらす。コンサル品質を求めて辿り着いた究極プロンプト×見本61枚」(https://note.com/uchita_success/n/na5babdc58b0e)에서 무료 공개된 방법론을 한국어로 재구성한 것입니다. 원작자의 파일(견본 pptx, 기사 이미지, 원문 프롬프트)은 이 레포에 포함하지 않으며, `scripts/fetch_assets.py`가 설치한 PC에서 원본 기사로부터 직접 받습니다(`.localonly`로 레포에서 제외). 방법론의 저작권은 원작자에게 있습니다. `scripts/`의 코드는 이 레포에서 새로 작성했습니다.
 
-`manifest.json`이 설치하는 플러그인과 스킬 패키지는 이 레포에 포함되지 않으며, 설치할 때 각 원본에서 받아옵니다.
+`manifest.json`이 설치하는 플러그인은 이 레포에 포함되지 않으며, 설치할 때 각 원본에서 받아옵니다. 플러그인은 Claude Code 마켓플레이스 설치라서, 스킬 폴더를 복사하는 방식과 같지 않습니다.
+
+아래 스킬은 원본에서 받아 `skills/vendor/`에 고정했습니다. 각 스킬 폴더에 원본 LICENSE를 넣었고, 원본에 NOTICE나 THIRD_PARTY_NOTICES가 있으면 그것도 넣었습니다. 커밋과 받은 날은 `skills.lock.json`에 있습니다.
+
+| 스킬 | 원본 | 라이선스 | 고정한 커밋 |
+|---|---|---|---|
+| ask-matt, claude-handoff, code-review, codebase-design, diagnosing-bugs, domain-modeling, git-guardrails-claude-code, grill-me, grill-with-docs, grilling, handoff, implement, improve-codebase-architecture, loop-me, migrate-to-shoehorn, prototype, research, scaffold-exercises, setup-matt-pocock-skills, setup-ts-deep-modules, tdd, teach, to-spec, to-tickets, triage, wayfinder, wizard, writing-beats, writing-fragments, writing-shape | https://github.com/mattpocock/skills | MIT, Copyright (c) 2026 Matt Pocock | `558baad362af1352fb24c7998d758ba15ed8d581` |
+| find-skills | https://github.com/vercel-labs/skills | MIT, Copyright (c) 2026 Vercel, Inc. | `d39719a60cc463f507bec94c362b15b2bdd08a4e` |
+| aws-architecture-diagram | https://github.com/awslabs/agent-plugins | Apache-2.0. NOTICE: Agent Plugins for AWS, Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. | `166915af63c9d3eb7e966c810845cb14e599eb3b` |
+| tech-diagram | https://github.com/coder-xieshijie/dev-skills | MIT, Copyright (c) 2026 Xie Shijie | `15d5adfe9e79a1df8eb5ffd6755698b12b29ad8d` |
+
+`tech-diagram`의 제3자 고지 전문은 그 스킬 폴더의 `THIRD_PARTY_NOTICES.md`에 있습니다. 시각 유형 참고는 cathrynlavery/diagram-design(MIT, Copyright (c) 2025 Cathryn Lavery), 손그림 도우미·예제·draft 템플릿은 TrentChou/handdrawn-diagram(MIT, Copyright (c) 2026 TrentChou), `assets/vendor/rough.js`는 rough.js 4.6.6(MIT, Copyright (c) 2019 Preet Shihn)입니다. `draft` 스타일이 참조하는 Noto Serif SC는 SIL Open Font License 1.1이며 스킬에 포함되어 있지 않습니다.
 
 ## MIT License
 

@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "ask-matt",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/ask-matt",
+      "vendorPath": "skills/vendor/mattpocock__skills/ask-matt",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "aws-architecture-diagram",
+      "source": "awslabs/agent-plugins",
+      "path": "plugins/deploy-on-aws/skills/aws-architecture-diagram",
+      "vendorPath": "skills/vendor/awslabs__agent-plugins/aws-architecture-diagram",
+      "commit": "166915af63c9d3eb7e966c810845cb14e599eb3b",
+      "license": "Apache-2.0",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "claude-handoff",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/claude-handoff",
+      "vendorPath": "skills/vendor/mattpocock__skills/claude-handoff",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "code-review",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/code-review",
+      "vendorPath": "skills/vendor/mattpocock__skills/code-review",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "codebase-design",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/codebase-design",
+      "vendorPath": "skills/vendor/mattpocock__skills/codebase-design",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/diagnosing-bugs",
+      "vendorPath": "skills/vendor/mattpocock__skills/diagnosing-bugs",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "domain-modeling",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/domain-modeling",
+      "vendorPath": "skills/vendor/mattpocock__skills/domain-modeling",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "find-skills",
+      "source": "vercel-labs/skills",
+      "path": "skills/find-skills",
+      "vendorPath": "skills/vendor/vercel-labs__skills/find-skills",
+      "commit": "d39719a60cc463f507bec94c362b15b2bdd08a4e",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "source": "mattpocock/skills",
+      "path": "skills/misc/git-guardrails-claude-code",
+      "vendorPath": "skills/vendor/mattpocock__skills/git-guardrails-claude-code",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "grill-me",
+      "source": "mattpocock/skills",
+      "path": "skills/productivity/grill-me",
+      "vendorPath": "skills/vendor/mattpocock__skills/grill-me",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "grill-with-docs",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/grill-with-docs",
+      "vendorPath": "skills/vendor/mattpocock__skills/grill-with-docs",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "grilling",
+      "source": "mattpocock/skills",
+      "path": "skills/productivity/grilling",
+      "vendorPath": "skills/vendor/mattpocock__skills/grilling",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "handoff",
+      "source": "mattpocock/skills",
+      "path": "skills/productivity/handoff",
+      "vendorPath": "skills/vendor/mattpocock__skills/handoff",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "implement",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/implement",
+      "vendorPath": "skills/vendor/mattpocock__skills/implement",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/improve-codebase-architecture",
+      "vendorPath": "skills/vendor/mattpocock__skills/improve-codebase-architecture",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "loop-me",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/loop-me",
+      "vendorPath": "skills/vendor/mattpocock__skills/loop-me",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "migrate-to-shoehorn",
+      "source": "mattpocock/skills",
+      "path": "skills/misc/migrate-to-shoehorn",
+      "vendorPath": "skills/vendor/mattpocock__skills/migrate-to-shoehorn",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "prototype",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/prototype",
+      "vendorPath": "skills/vendor/mattpocock__skills/prototype",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "research",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/research",
+      "vendorPath": "skills/vendor/mattpocock__skills/research",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "scaffold-exercises",
+      "source": "mattpocock/skills",
+      "path": "skills/misc/scaffold-exercises",
+      "vendorPath": "skills/vendor/mattpocock__skills/scaffold-exercises",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/setup-matt-pocock-skills",
+      "vendorPath": "skills/vendor/mattpocock__skills/setup-matt-pocock-skills",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "setup-ts-deep-modules",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/setup-ts-deep-modules",
+      "vendorPath": "skills/vendor/mattpocock__skills/setup-ts-deep-modules",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "tdd",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/tdd",
+      "vendorPath": "skills/vendor/mattpocock__skills/tdd",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "teach",
+      "source": "mattpocock/skills",
+      "path": "skills/productivity/teach",
+      "vendorPath": "skills/vendor/mattpocock__skills/teach",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "tech-diagram",
+      "source": "coder-xieshijie/dev-skills",
+      "path": "skills/tech-diagram",
+      "vendorPath": "skills/vendor/coder-xieshijie__dev-skills/tech-diagram",
+      "commit": "15d5adfe9e79a1df8eb5ffd6755698b12b29ad8d",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "to-spec",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/to-spec",
+      "vendorPath": "skills/vendor/mattpocock__skills/to-spec",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "to-tickets",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/to-tickets",
+      "vendorPath": "skills/vendor/mattpocock__skills/to-tickets",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "triage",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/triage",
+      "vendorPath": "skills/vendor/mattpocock__skills/triage",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "wayfinder",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/wayfinder",
+      "vendorPath": "skills/vendor/mattpocock__skills/wayfinder",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "wizard",
+      "source": "mattpocock/skills",
+      "path": "skills/engineering/wizard",
+      "vendorPath": "skills/vendor/mattpocock__skills/wizard",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "writing-beats",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/writing-beats",
+      "vendorPath": "skills/vendor/mattpocock__skills/writing-beats",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "writing-fragments",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/writing-fragments",
+      "vendorPath": "skills/vendor/mattpocock__skills/writing-fragments",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    },
+    {
+      "name": "writing-shape",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/writing-shape",
+      "vendorPath": "skills/vendor/mattpocock__skills/writing-shape",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "fetchedAt": "2027-01-01"
+    }
+  ]
+}
