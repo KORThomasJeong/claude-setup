@@ -69,7 +69,7 @@
       "source": "vercel-labs/skills",
       "path": "skills/find-skills",
       "vendorPath": "skills/vendor/vercel-labs__skills/find-skills",
-      "commit": "d39719a60cc463f507bec94c362b15b2bdd08a4e",
+      "commit": "d466dd73a430742e69b57acca1e97a91f72bf5a3",
       "license": "MIT",
       "fetchedAt": "2027-01-01"
     },
