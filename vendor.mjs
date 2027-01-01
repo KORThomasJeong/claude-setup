@@ -314,6 +314,7 @@ export function updateSkills({
     }
     writeLock(lockPath, { version: 1, skills: [...nextLock.values()] });
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+    syncSkillList(repoRoot);
   }
 
   const summary = formatSummary(results);
@@ -326,4 +327,144 @@ export function vendoredSkills(repoRoot) {
     ...s,
     dir: path.join(repoRoot, s.vendorPath || path.join('skills', 'vendor', vendorKey(s.source), s.name)),
   }));
+}
+
+export const SKILL_LIST_START = '<!-- skill-list:start -->';
+export const SKILL_LIST_END = '<!-- skill-list:end -->';
+
+// skills/ 바로 아래 사본의 출처. 고정 스킬의 출처는 skills.lock.json 에 있다.
+const LOCAL_SKILL_SOURCE = {
+  caveman: 'mattpocock/skills',
+  'design-an-interface': 'mattpocock/skills',
+  diagnose: 'mattpocock/skills',
+  'edit-article': 'mattpocock/skills',
+  'obsidian-vault': 'mattpocock/skills',
+  qa: 'mattpocock/skills',
+  'request-refactor-plan': 'mattpocock/skills',
+  'resolving-merge-conflicts': 'mattpocock/skills',
+  review: 'mattpocock/skills',
+  'to-issues': 'mattpocock/skills',
+  'to-prd': 'mattpocock/skills',
+  'ubiquitous-language': 'mattpocock/skills',
+  'write-a-skill': 'mattpocock/skills',
+  'writing-great-skills': 'mattpocock/skills',
+  'zoom-out': 'mattpocock/skills',
+  'ss-a11y': 'bitjaru/styleseed',
+  'ss-audit': 'bitjaru/styleseed',
+  'ss-component': 'bitjaru/styleseed',
+  'ss-copy': 'bitjaru/styleseed',
+  'ss-feedback': 'bitjaru/styleseed',
+  'ss-flow': 'bitjaru/styleseed',
+  'ss-lint': 'bitjaru/styleseed',
+  'ss-motion': 'bitjaru/styleseed',
+  'ss-page': 'bitjaru/styleseed',
+  'ss-pattern': 'bitjaru/styleseed',
+  'ss-review': 'bitjaru/styleseed',
+  'ss-score': 'bitjaru/styleseed',
+  'ss-setup': 'bitjaru/styleseed',
+  'ss-tokens': 'bitjaru/styleseed',
+  'ss-update': 'bitjaru/styleseed',
+  'styleseed-design-review': 'bitjaru/styleseed',
+  'reverse-engineer-anything': 'morluto/rea',
+};
+
+export function skillDescription(skillMd) {
+  const m = String(skillMd).match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!m) return '';
+  const fm = m[1];
+  const block = fm.match(/^description:\s*[>|][-+]?\s*\r?\n((?:[ \t]+.*(?:\r?\n|$))*)/m);
+  if (block) {
+    return block[1].split(/\r?\n/).map((l) => l.replace(/^[ \t]+/, '')).join(' ').replace(/\s+/g, ' ').trim();
+  }
+  const line = fm.match(/^description:\s*(.*)$/m);
+  if (!line) return '';
+  let v = line[1].trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+  return v.replace(/\s+/g, ' ').trim();
+}
+
+function cell(text) {
+  return String(text || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
+function sourceLink(source) {
+  if (!source || source === '이 레포') return '이 레포';
+  if (/^https?:\/\//.test(source)) return `[${source}](${source})`;
+  return `[${source}](https://github.com/${source})`;
+}
+
+function readSkillDescription(dir) {
+  const file = path.join(dir, 'SKILL.md');
+  if (!fs.existsSync(file)) return '';
+  return skillDescription(fs.readFileSync(file, 'utf8'));
+}
+
+export function renderSkillList(repoRoot) {
+  const lock = readLock(path.join(repoRoot, 'skills.lock.json'));
+  const bySource = new Map();
+  for (const s of lock.skills) {
+    if (!bySource.has(s.source)) bySource.set(s.source, []);
+    const dir = path.join(repoRoot, s.vendorPath || path.join('skills', 'vendor', vendorKey(s.source), s.name));
+    bySource.get(s.source).push({
+      name: s.name,
+      description: readSkillDescription(dir),
+      license: s.license,
+    });
+  }
+
+  const lines = [];
+  lines.push(`고정한 스킬 ${lock.skills.length}개입니다. \`skills.lock.json\`과 각 \`SKILL.md\`의 description으로 만듭니다.`);
+  lines.push('');
+  for (const source of [...bySource.keys()].sort()) {
+    const rows = bySource.get(source).sort((a, b) => a.name.localeCompare(b.name));
+    lines.push(`### ${sourceLink(source)}`);
+    lines.push('');
+    lines.push('| 스킬 | 설명 | 라이선스 |');
+    lines.push('|---|---|---|');
+    for (const r of rows) lines.push(`| ${cell(r.name)} | ${cell(r.description)} | ${cell(r.license)} |`);
+    lines.push('');
+  }
+
+  const skillsRoot = path.join(repoRoot, 'skills');
+  const local = fs.existsSync(skillsRoot)
+    ? fs.readdirSync(skillsRoot).filter((name) => name !== 'vendor' && fs.existsSync(path.join(skillsRoot, name, 'SKILL.md'))).sort()
+    : [];
+  if (local.length) {
+    const groups = new Map();
+    for (const name of local) {
+      const source = LOCAL_SKILL_SOURCE[name] || '이 레포';
+      if (!groups.has(source)) groups.set(source, []);
+      groups.get(source).push({
+        name,
+        description: readSkillDescription(path.join(skillsRoot, name)),
+        license: 'MIT',
+      });
+    }
+    lines.push('### 레포 `skills/`에 들어 있는 스킬');
+    lines.push('');
+    lines.push('직접 만든 스킬과, 원본에서 사라졌거나 이름이 바뀐 스킬의 사본입니다.');
+    lines.push('');
+    for (const source of [...groups.keys()].sort((a, b) => (a === '이 레포' ? -1 : b === '이 레포' ? 1 : a.localeCompare(b)))) {
+      lines.push(`#### ${sourceLink(source)}`);
+      lines.push('');
+      lines.push('| 스킬 | 설명 | 라이선스 |');
+      lines.push('|---|---|---|');
+      for (const r of groups.get(source)) lines.push(`| ${cell(r.name)} | ${cell(r.description)} | ${cell(r.license)} |`);
+      lines.push('');
+    }
+  }
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+export function syncSkillList(repoRoot, { dry = false } = {}) {
+  const readmePath = path.join(repoRoot, 'README.md');
+  if (!fs.existsSync(readmePath)) return false;
+  const text = fs.readFileSync(readmePath, 'utf8');
+  const start = text.indexOf(SKILL_LIST_START);
+  const end = text.indexOf(SKILL_LIST_END);
+  if (start < 0 || end < 0 || end < start) throw new Error('README.md 에 skill-list 표시가 없습니다');
+  const next = text.slice(0, start + SKILL_LIST_START.length) + '\n' + renderSkillList(repoRoot) + text.slice(end);
+  if (next === text) return false;
+  if (!dry) fs.writeFileSync(readmePath, next, 'utf8');
+  return true;
 }
